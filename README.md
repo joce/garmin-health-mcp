@@ -22,6 +22,36 @@ returns.
   <https://connect.garmin.com/app/settings/personalApiToken> (only one key can exist at a time;
   choose its lifetime there)
 
+## Windows and Codex
+
+This fork of [EmilbMadsen/garmin-health-mcp](https://github.com/EmilbMadsen/garmin-health-mcp)
+includes the time zone database on Windows and tests native Windows cache permissions.
+Use the executable from this checkout to run the fork. The PyPI package and badges above
+refer to upstream.
+
+From PowerShell with Git, uv and Codex installed, run the following commands. Replace
+`America/Toronto` with your IANA time zone as needed.
+
+```powershell
+git clone https://github.com/joce/garmin-health-mcp.git
+Set-Location garmin-health-mcp
+uv sync --locked
+$server = (Resolve-Path .\.venv\Scripts\garmin-health-mcp.exe).Path
+& $server setup
+codex mcp add garmin --env GARMIN_HEALTH_MCP_TZ=America/Toronto -- $server
+codex mcp get garmin
+```
+
+Paste the Personal API key only at the hidden setup prompt. Setup checks it with
+Garmin before storing it in Windows Credential Manager. Start a new Codex session
+and ask for your steps over the past week. The server runs locally over stdio.
+Tool results may be sent to your AI provider.
+
+Run `uv run python tests/smoke_stdio.py` for local tool discovery. Add `--live` to
+check profile and steps access without printing the returned values. The server caches
+the bearer token and any downloaded FIT files under `~/.config/garmin-health-mcp/`.
+Use a private directory. On Windows, an existing directory keeps its current ACL.
+
 ## Setup
 
 Store the key in the system keyring (macOS Keychain, Windows Credential Locker or the Secret
